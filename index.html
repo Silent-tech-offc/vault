@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Silent OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/sf-pro-display');
+
+        body {
+            background: #000 url('https://images.unsplash.com/photo-1635513233304-8935c104e7e6?q=80&w=1000') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'SF Pro Display', -apple-system, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1500px;
+        }
+
+        /* 3D Glass Slab */
+        #ios-board {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* iOS Icon Spacing Fix */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px; /* Proper spacing to prevent merging */
+            width: 100%;
+        }
+
+        .app-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .sq-icon {
+            width: 68px; /* Standard iOS Size */
+            height: 68px;
+            border-radius: 18px; /* Correct Squircle Radius */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+            transform: translateZ(20px);
+        }
+
+        /* Mini-icon logic */
+        .sq-icon i {
+            width: 28px;
+            height: 28px;
+            transition: transform 0.2s ease;
+        }
+
+        .app-item:active .sq-icon {
+            transform: translateZ(5px) scale(0.9);
+            filter: brightness(0.7);
+        }
+
+        .label {
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            transform: translateZ(10px);
+        }
+
+        /* Dynamic Island */
+        #island {
+            width: 125px;
+            height: 36px;
+            background: black;
+            border-radius: 20px;
+            position: fixed;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(100px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 0.5px solid rgba(255,255,255,0.15);
+            transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            overflow: hidden;
+        }
+
+        #island.active {
+            width: 320px;
+            height: 80px;
+        }
+
+        .island-content {
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.2px;
+            opacity: 0.8;
+        }
+
+        /* Dock */
+        .dock {
+            margin-top: auto;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 32px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            transform: translateZ(40px);
+        }
+
+        .dock-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Glass Sheets */
+        #sheet {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 420px;
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(40px);
+            border-radius: 35px 35px 0 0;
+            padding: 40px 30px;
+            transform: translateY(100%);
+            transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+            z-index: 2000;
+            border-top: 0.5px solid rgba(255,255,255,0.1);
+        }
+
+        #sheet.show { transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Island -->
+    <div id="island">
+        <div class="island-content" id="island-msg">SILENT_OS</div>
+    </div>
+
+    <!-- 3D UI Tablet -->
+    <div id="ios-board">
+        
+        <div class="flex flex-col mt-14 mb-10 px-2">
+            <h1 class="text-4xl font-bold text-white tracking-tight">System</h1>
+            <div class="w-8 h-1 bg-blue-500 rounded-full mt-2"></div>
+        </div>
+
+        <!-- Corrected Grid -->
+        <div class="grid-layout">
+            
+            <div class="app-item" onclick="openFilePicker()">
+                <div class="sq-icon bg-gradient-to-br from-blue-500 to-blue-600">
+                    <i data-lucide="arrow-up-to-line" class="text-white"></i>
+                </div>
+                <span class="label">Uplink</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-gradient-to-br from-zinc-700 to-zinc-900">
+                    <i data-lucide="shield-check" class="text-green-400"></i>
+                </div>
+                <span class="label">Guard</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-white">
+                    <i data-lucide="folder-search" class="text-blue-500"></i>
+                </div>
+                <span class="label">Files</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-gradient-to-br from-orange-400 to-red-500">
+                    <i data-lucide="zap" class="text-white"></i>
+                </div>
+                <span class="label">Action</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-gradient-to-br from-purple-500 to-indigo-600">
+                    <i data-lucide="ghost" class="text-white"></i>
+                </div>
+                <span class="label">Shadow</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-gradient-to-br from-emerald-400 to-emerald-600">
+                    <i data-lucide="database" class="text-white"></i>
+                </div>
+                <span class="label">Vault</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-gradient-to-br from-red-500 to-pink-500">
+                    <i data-lucide="activity" class="text-white"></i>
+                </div>
+                <span class="label">Status</span>
+            </div>
+
+            <div class="app-item">
+                <div class="sq-icon bg-gray-200">
+                    <i data-lucide="settings-2" class="text-zinc-600"></i>
+                </div>
+                <span class="label">Config</span>
+            </div>
+
+        </div>
+
+        <!-- Dock -->
+        <div class="dock">
+            <div class="dock-icon bg-gradient-to-br from-green-400 to-green-500">
+                <i data-lucide="message-circle" class="text-white w-8 h-8"></i>
+            </div>
+            <div class="dock-icon bg-gradient-to-br from-blue-400 to-blue-500">
+                <i data-lucide="globe" class="text-white w-8 h-8"></i>
+            </div>
+            <div class="dock-icon bg-gradient-to-br from-purple-400 to-purple-500">
+                <i data-lucide="music" class="text-white w-8 h-8"></i>
+            </div>
+            <div class="dock-icon bg-gradient-to-br from-orange-400 to-red-500">
+                <i data-lucide="video" class="text-white w-8 h-8"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Input -->
+    <input type="file" id="realInp" class="hidden" onchange="handleInfiltration(this)">
+
+    <!-- Result Sheet -->
+    <div id="sheet">
+        <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-8"></div>
+        <h2 class="text-2xl font-bold text-white mb-2">Transmission Successful</h2>
+        <p class="text-sm text-white/40 mb-8 font-medium">Link available on global CDN servers.</p>
+        
+        <div class="bg-black/50 border border-white/10 rounded-2xl p-5 mb-8">
+            <input id="finalLink" readonly type="text" class="w-full bg-transparent border-none outline-none text-xs text-blue-400 font-mono">
+        </div>
+        
+        <button onclick="copyAndClose()" class="w-full bg-white text-black py-5 rounded-[20px] font-bold text-sm active:scale-95 transition-all">Copy Direct URL</button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Hardcoded Credentials
+        const ENV = {
+            t: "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",
+            u: "sohail235",
+            r: "vault"
+        };
+
+        const board = document.getElementById('ios-board');
+        const island = document.getElementById('island');
+        const islandMsg = document.getElementById('island-msg');
+
+        // --- 3D TILT EFFECT ---
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.clientX) / 35;
+            const y = (window.innerHeight / 2 - e.clientY) / 35;
+            board.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+        });
+
+        // --- CORE LOGIC ---
+        function openFilePicker() { document.getElementById('realInp').click(); }
+
+        function setIsland(text, active = false) {
+            islandMsg.innerText = text;
+            if(active) island.classList.add('active');
+            else island.classList.remove('active');
+        }
+
+        async function handleInfiltration(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            setIsland("Encrypting Bytes...", true);
+            
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async () => {
+                const base64 = reader.result.split(',')[1];
+                const path = `cdn/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+
+                try {
+                    const res = await fetch(`https://api.github.com/repos/${ENV.u}/${ENV.r}/contents/${path}`, {
+                        method: "PUT",
+                        headers: { "Authorization": `token ${ENV.t}`, "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: "Infiltration", content: base64 })
+                    });
+
+                    if (res.ok) {
+                        const url = `https://cdn.jsdelivr.net/gh/${ENV.u}/${ENV.r}@main/${path}`;
+                        document.getElementById('finalLink').value = url;
+                        document.getElementById('sheet').classList.add('show');
+                        setIsland("Uplink Confirmed");
+                        setTimeout(() => setIsland("SILENT_OS"), 3000);
+                    } else {
+                        alert("Uplink Refused");
+                        setIsland("SILENT_OS");
+                    }
+                } catch (e) {
+                    setIsland("System Error");
+                }
+            };
+        }
+
+        function copyAndClose() {
+            document.getElementById('finalLink').select();
+            document.execCommand('copy');
+            document.getElementById('sheet').classList.remove('show');
+            setIsland("Link Saved");
+            setTimeout(() => setIsland("SILENT_OS"), 2000);
+        }
+    </script>
+</body>
+</html>
