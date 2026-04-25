@@ -6,8 +6,7 @@ import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { createClient } from "@/lib/supabase/client"
-import { Download, LogIn, LogOut, Smartphone, User2 } from "lucide-react"
-import { FollowDevCard } from "@/components/follow-dev"
+import { Download, LogIn, LogOut, Smartphone, User2, Github } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
@@ -77,22 +76,32 @@ export function SettingsView() {
           <ItemContent>
             <ItemTitle>Install on home screen</ItemTitle>
             <ItemDescription>
-              Adds Silentify to your launcher with full background playback.
+              Adds Musify to your launcher with full background playback.
             </ItemDescription>
           </ItemContent>
           <Button variant="outline" size="sm" onClick={install}>
             <Download className="size-4 mr-1" /> Install
           </Button>
         </Item>
-      </div>
 
-      <div className="mt-6">
-        <FollowDevCard />
+        <Item variant="outline">
+          <ItemMedia variant="icon"><Github /></ItemMedia>
+          <ItemContent>
+            <ItemTitle>Get the APK</ItemTitle>
+            <ItemDescription>
+              Open <span className="text-primary">pwabuilder.com</span>, paste this site URL and click "Package" → Android. Free, no Google Cloud needed.
+            </ItemDescription>
+          </ItemContent>
+          <Button variant="outline" size="sm" asChild>
+            <a href="https://www.pwabuilder.com" target="_blank" rel="noopener noreferrer">
+              Open
+            </a>
+          </Button>
+        </Item>
       </div>
 
       <p className="mt-10 text-center text-xs text-muted-foreground">
-        <span className="font-bold">Silent</span>
-        <span className="font-serif italic text-primary">ify</span> — v1.0
+        Silent Tech <span className="font-serif italic">Musify</span> — v1.0
       </p>
     </div>
   )

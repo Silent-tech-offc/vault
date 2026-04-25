@@ -16,14 +16,14 @@ const serif = Instrument_Serif({
 })
 
 export const metadata: Metadata = {
-  title: "Silentify",
-  description: "Stream, search and download music. Plays in the background.",
-  applicationName: "Silentify",
+  title: "Silent Tech Musify",
+  description: "Stream, search and download music. Plays in the background. By Silent Tech.",
+  applicationName: "Musify",
   generator: "v0.app",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Silentify",
+    title: "Musify",
     statusBarStyle: "black-translucent",
   },
   icons: {

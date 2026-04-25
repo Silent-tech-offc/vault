@@ -113,7 +113,7 @@ export function TrackRow({ track, queue, index, showFav = true, onAddToPlaylist 
           <DropdownMenuItem
             onClick={() => {
               const t = toast.loading(`Preparing "${track.title}"...`, {
-                description: "Hang tight — this can take a few seconds.",
+                description: "Hang tight — PaxSenix queue can take a few seconds.",
               })
               const url = `/api/download?id=${encodeURIComponent(track.id)}&title=${encodeURIComponent(track.title)}`
               // Use a hidden iframe so the browser's download manager handles the

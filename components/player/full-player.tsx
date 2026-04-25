@@ -101,7 +101,7 @@ export function FullPlayer() {
           </button>
           <div className="text-center">
             <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Now Playing</p>
-            <p className="text-xs font-medium">Silentify</p>
+            <p className="text-xs font-medium">Silent Tech Musify</p>
           </div>
           <div className="flex items-center gap-1">
             <SleepTimer />

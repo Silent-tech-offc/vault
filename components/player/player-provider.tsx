@@ -59,11 +59,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const sleepTimeoutRef = useRef<number | null>(null)
   const sleepEndAtRef = useRef<number | null>(null)
   const sleepTickRef = useRef<number | null>(null)
-  // The latest user-set volume. Some Android/Chrome integrations (Bluetooth,
-  // notification ducking) silently mutate the audio element's volume; we
-  // re-assert this value every time the source loads to keep playback at the
-  // level the user actually picked.
-  const desiredVolumeRef = useRef<number>(1)
 
   const [state, setState] = useState<PlayerState>({
     current: null,
@@ -85,7 +80,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (audioRef.current) return
     const a = new Audio()
     a.preload = "auto"
-    a.volume = 1 // Explicitly set to max volume to prevent browser auto-normalization
     // No crossOrigin: PaxSenix CDN may not send CORS headers; we don't need
     // raw audio data anyway. The audio element streams cross-origin natively
     // and supports Range requests for seeking.
@@ -127,11 +121,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
     const onWaiting = () => setState((s) => ({ ...s, isLoading: true }))
     const onPlaying = () => setState((s) => ({ ...s, isLoading: false }))
-    const onVolumeChange = () => {
-      // Sync UI slider with the *actual* element volume in case the system
-      // (lockscreen, Bluetooth, notification ducking) changed it.
-      setState((s) => (Math.abs(s.volume - a.volume) > 0.001 ? { ...s, volume: a.volume } : s))
-    }
     const onError = async () => {
       // Try fallback URLs from PaxSenix (alternative_download_urls) before skipping.
       const ok = await tryNextFallbackRef.current?.()
@@ -149,7 +138,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     a.addEventListener("waiting", onWaiting)
     a.addEventListener("playing", onPlaying)
     a.addEventListener("error", onError)
-    a.addEventListener("volumechange", onVolumeChange)
 
     return () => {
       a.removeEventListener("timeupdate", onTime)
@@ -160,7 +148,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       a.removeEventListener("waiting", onWaiting)
       a.removeEventListener("playing", onPlaying)
       a.removeEventListener("error", onError)
-      a.removeEventListener("volumechange", onVolumeChange)
     }
   }, [])
 
@@ -182,7 +169,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (!next) return false
     console.log("[v0] Trying fallback URL")
     a.src = next
-    a.volume = desiredVolumeRef.current
     try {
       await a.play()
       return true
@@ -198,7 +184,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     fallbackUrlsRef.current = []
     setState((s) => ({ ...s, current: track, isLoading: true, position: 0, duration: 0 }))
     const toastId = toast.loading(`Loading "${track.title}"...`, {
-      description: "Fetching from source — this can take a few seconds.",
+      description: "PaxSenix queue can take a few seconds.",
     })
     try {
       const res = await fetch(`/api/resolve?id=${encodeURIComponent(track.id)}`)
@@ -211,8 +197,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
       fallbackUrlsRef.current = Array.isArray(data.alternatives) ? [...data.alternatives] : []
       a.src = data.url
-      // Re-assert user's desired volume so each new track plays at a stable level.
-      a.volume = desiredVolumeRef.current
       await a.play()
       toast.dismiss(toastId)
     } catch (e: any) {
@@ -227,7 +211,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
         artist: track.artist,
-        album: "Silentify",
+        album: "Silent Tech Musify",
         artwork: [96, 192, 256, 384, 512].map((s) => ({
           src: track.thumbnail,
           sizes: `${s}x${s}`,
@@ -328,10 +312,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (audioRef.current) audioRef.current.currentTime = sec
   }, [])
   const setVolume = useCallback((v: number) => {
-    const clamped = Math.max(0, Math.min(1, v))
-    desiredVolumeRef.current = clamped
-    if (audioRef.current) audioRef.current.volume = clamped
-    setState((s) => ({ ...s, volume: clamped }))
+    if (audioRef.current) audioRef.current.volume = v
+    setState((s) => ({ ...s, volume: v }))
   }, [])
   const toggleShuffle = useCallback(() => setState((s) => ({ ...s, shuffle: !s.shuffle })), [])
   const cycleRepeat = useCallback(

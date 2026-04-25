@@ -9,7 +9,6 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { createClient } from "@/lib/supabase/client"
 import { Brand } from "@/components/brand"
 import { AddToPlaylistDialog } from "@/components/library/add-to-playlist-dialog"
-import { FollowDevPill } from "@/components/follow-dev"
 
 const fetcher = (u: string) => fetch(u).then((r) => r.json())
 
@@ -58,7 +57,6 @@ export function SearchView() {
     <div className="px-4 pt-6 max-w-xl mx-auto bg-radial-glow">
       <header className="flex items-center justify-between mb-6">
         <Brand />
-        <FollowDevPill />
       </header>
 
       <h1 className="text-4xl font-bold leading-[1.05] text-balance">

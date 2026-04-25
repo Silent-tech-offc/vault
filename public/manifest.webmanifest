@@ -1,6 +1,6 @@
 {
-  "name": "Silentify",
-  "short_name": "Silentify",
+  "name": "Silent Tech Musify",
+  "short_name": "Musify",
   "description": "Stream, search and download music. Plays in the background.",
   "start_url": "/",
   "scope": "/",

@@ -18,7 +18,7 @@ export function Brand({ className, size = "md" }: { className?: string; size?: "
         </svg>
       </span>
       <span className={cn("font-bold tracking-tight", sizes[size])}>
-        Silent<span className="font-serif italic text-primary">ify</span>
+        Musify<span className="font-serif italic text-primary"> .</span>
       </span>
     </Link>
   )

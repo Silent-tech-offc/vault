@@ -54,7 +54,7 @@ export default function Page() {
           <Brand size="lg" />
           <div className="text-center">
             <h1 className="text-3xl font-bold">
-              Join <span className="font-serif italic text-primary">Silentify</span>
+              Join <span className="font-serif italic text-primary">Musify</span>
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
               Free. No ads. Sync everywhere.
